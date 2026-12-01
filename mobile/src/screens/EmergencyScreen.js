@@ -385,7 +385,6 @@ export function EmergencyScreen() {
               ) : Number.isFinite(Number(report.estimatedArrivalMinutes)) && Number(report.estimatedArrivalMinutes) > 0 ? (
                 <Text style={styles.trackDetail}>Arrivee estimee: {report.estimatedArrivalMinutes} min</Text>
               ) : null}
-              {report.teamNote ? <Text style={styles.trackDetail}>Avancement: {report.teamNote}</Text> : null}
             </View>
           </View>
         ))}

@@ -20,7 +20,8 @@ function arrivalEstimate(r) {
   const km=6371*2*Math.asin(Math.sqrt(Math.min(1,a)));
   return Math.max(1,Math.round(Math.max(.5,km*1.35)/(r.status==="ACKNOWLEDGED"?28:35)*60+(r.status==="ACKNOWLEDGED"?4:0)));
 }
-export function serializeIncident(r) {
+// forReporter: the citizen who raised the alert must never receive the rescue team's intervention report.
+export function serializeIncident(r,{forReporter=false}={}) {
   const estimatedArrivalMinutes=arrivalEstimate(r);
   const estimatedArrivalLabel=estimatedArrivalMinutes==null?null:estimatedArrivalMinutes<60?`${estimatedArrivalMinutes} min`:`${Math.floor(estimatedArrivalMinutes/60)} h ${estimatedArrivalMinutes%60} min`;
   return {id:String(r.id),userId:String(r.user_id),targetService:r.target_service,emergencyType:r.emergency_type,
@@ -32,7 +33,7 @@ export function serializeIncident(r) {
     probableDuplicate:Array.isArray(r.probable_duplicate_ids)&&r.probable_duplicate_ids.length>0,
     handledBy:r.handled_by==null?null:String(r.handled_by),handledAt:r.handled_at,reporterName:r.reporter_name||null,
     handlerName:r.handler_name||null,handlerBaseName:r.assigned_base_name||null,teamLatitude:r.team_latitude==null?null:Number(r.team_latitude),
-    teamLongitude:r.team_longitude==null?null:Number(r.team_longitude),teamNote:r.team_note||null,createdAt:r.created_at,
+    teamLongitude:r.team_longitude==null?null:Number(r.team_longitude),teamNote:forReporter?null:(r.team_note||null),createdAt:r.created_at,
     userStatusMessage: r.status==="PENDING_ASSIGNMENT"?"Votre signalement attend l’affectation par la coordination.":`Votre signalement : ${labels[r.status]||r.status}.${r.assigned_base_name?` Centre : ${r.assigned_base_name}.`:""}${estimatedArrivalMinutes>0?` Arrivée estimée : ${estimatedArrivalLabel}, selon la dernière position communiquée par l’équipe.`:""}`};
 }
 export async function recordIncidentEvent(db,kind,id,actor,event,from,to,reason="") {
@@ -101,7 +102,7 @@ export async function createIncident(kind,req,res) {
     }
     await db.query("COMMIT");
   }catch(e){await db.query("ROLLBACK");throw e;}finally{db.release();}
-  res.set("Cache-Control","no-store").status(replayed?200:201).json({message:replayed?"Ce signalement a déjà été reçu.":"Signalement reçu.",report:serializeIncident(report),alert:serializeIncident(report),
+  res.set("Cache-Control","no-store").status(replayed?200:201).json({message:replayed?"Ce signalement a déjà été reçu.":"Signalement reçu.",report:serializeIncident(report,{forReporter:true}),alert:serializeIncident(report,{forReporter:true}),
     warning:report.probable_duplicate_ids?.length?"Un signalement proche semble concerner le même incident. Votre signalement est conservé pour vérification.":null,replayed});
 }
 export async function listIncidents(kind,req,res,{mine=false,stats=false,exportCsv=false}={}) {
@@ -130,7 +131,7 @@ export async function listIncidents(kind,req,res,{mine=false,stats=false,exportC
   const r=await pool.query(`SELECT ${fields},eb.name AS assigned_base_name,u.full_name AS reporter_name,hu.full_name AS handler_name FROM ${incidentTable(kind)} r
     LEFT JOIN emergency_bases eb ON eb.id=r.assigned_base_id JOIN users u ON u.id=r.user_id LEFT JOIN users hu ON hu.id=r.handled_by
     WHERE ${where} ORDER BY r.id DESC LIMIT 300`,params);
-  res.json(r.rows.map(serializeIncident));
+  res.json(r.rows.map(row=>serializeIncident(row,{forReporter:mine})));
 }
 export async function incidentDetail(kind,req,res,{photo=false}={}) {
   const r=await fetchScoped(pool,req,kind,{owner:true});
@@ -140,7 +141,7 @@ export async function incidentDetail(kind,req,res,{photo=false}={}) {
     const [head,body]=data.split(",");return res.set("X-Content-Type-Options","nosniff").type(head.slice(5).split(";")[0]).send(Buffer.from(body,"base64"));}
   const history=await pool.query(`SELECT h.*,u.full_name AS actor_name FROM incident_history h LEFT JOIN users u ON u.id=h.actor_id WHERE h.kind=$1 AND h.report_id=$2 ORDER BY h.id`,[kind,r.id]);
   const mine=String(r.user_id)===String(req.user.id);
-  res.json({...serializeIncident(r),history:history.rows.map(h=>mine?{event:h.event,to_status:h.to_status,created_at:h.created_at}:h)});
+  res.json({...serializeIncident(r,{forReporter:mine}),history:history.rows.map(h=>mine?{event:h.event,to_status:h.to_status,created_at:h.created_at}:h)});
 }
 export async function changeIncidentStatus(kind,req,res,forcedStatus) {
   await operator(req,kind);
