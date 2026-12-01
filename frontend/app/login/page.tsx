@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import { apiFetch, ApiError } from "@/lib/api-client";
 import { useAuthStore } from "@/lib/auth-store";
 import { Button } from "@/components/ui/button";
@@ -45,10 +46,13 @@ export default function LoginPage() {
 
   return (
     <main className="grid min-h-screen grid-cols-1 lg:grid-cols-2">
-      <section className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-blue-700 via-blue-600 to-blue-800 p-12 text-white lg:flex">
+      <section className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-[#0b1b3f] via-blue-700 to-emerald-600 p-12 text-white lg:flex">
         <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-white/10 blur-3xl" />
         <div className="absolute -bottom-32 left-0 h-80 w-80 rounded-full bg-black/10 blur-3xl" />
         <div className="relative z-10">
+          <div className="mb-6 inline-flex rounded-3xl bg-white p-3 shadow-2xl shadow-blue-950/40">
+            <Image src="/logo-sante.png" alt="Logo Santé et Sécurité à Proximité" width={150} height={150} priority className="h-36 w-36 object-contain" />
+          </div>
           <h1 className="text-4xl font-black leading-tight">
             Sante
             <br />
@@ -74,6 +78,7 @@ export default function LoginPage() {
       <section className="flex items-center justify-center p-6 sm:p-10">
         <div className="w-full max-w-sm">
           <div className="mb-8 text-center lg:text-left">
+            <Image src="/logo-sante.png" alt="Logo Santé et Sécurité à Proximité" width={112} height={112} priority className="mx-auto mb-4 h-28 w-28 object-contain lg:hidden" />
             <h2 className="text-2xl font-bold text-slate-900">Bienvenue 👋</h2>
             <p className="mt-1 text-sm text-slate-500">
               Connectez-vous pour acceder a votre espace de gestion sanitaire.

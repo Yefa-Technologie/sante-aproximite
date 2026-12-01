@@ -1,17 +1,18 @@
 @import "tailwindcss";
 
 :root {
-  /* Bleu de marque YEFA Technologie (#1A56DB), teinte tres claire en fond d'app. */
-  --background: #cddbf7;
-  --foreground: #1e293b;
+  /* Bleu de marque YEFA Technologie (#1A56DB) sur un fond clair et calme. */
+  --background: #f3f6fb;
+  --foreground: #0f172a;
   --brand: #1a56db;
   --brand-dark: #1337a4;
   --brand-light: #ebf1ff;
+  --sidebar: #0b1b3f;
 }
 
 html {
-  /* Base plus grande : tous les text-xs/sm/base/... (en rem) suivent proportionnellement. */
-  font-size: 18px;
+  /* Base compacte : tous les text-xs/sm/base/... (en rem) suivent proportionnellement. */
+  font-size: 14px;
 }
 
 @theme inline {
@@ -22,8 +23,41 @@ html {
 }
 
 body {
-  background: var(--background);
   color: var(--foreground);
+  background:
+    radial-gradient(1200px 500px at 100% -10%, rgba(26, 86, 219, 0.10), transparent 60%),
+    radial-gradient(900px 400px at -10% 110%, rgba(14, 165, 233, 0.08), transparent 60%),
+    var(--background);
+  background-attachment: fixed;
+  font-feature-settings: "cv11", "ss01";
+  letter-spacing: -0.005em;
+}
+
+h1, h2, h3 {
+  letter-spacing: -0.02em;
+}
+
+::selection {
+  background: rgba(26, 86, 219, 0.18);
+}
+
+/* Barres de défilement discrètes */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+*::-webkit-scrollbar-track { background: transparent; }
+
+/* Apparition douce du contenu de chaque page */
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.page-in { animation: page-in 0.28s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .page-in { animation: none; }
 }
 
 .leaflet-container {

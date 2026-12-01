@@ -3,6 +3,7 @@
 import {useEffect} from "react";
 import {apiFetch} from "@/lib/api-client";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import {
   LayoutDashboard,
@@ -75,38 +76,38 @@ export function Sidebar() {
   }
 
   return (
-    <aside className="hidden w-64 shrink-0 flex-col border-r border-slate-200 bg-white lg:sticky lg:top-0 lg:flex lg:h-screen">
-      <div className="flex items-center gap-3 border-b border-slate-100 px-5 py-5">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-sm font-black text-white">
-          SA
+    <aside className="hidden w-60 shrink-0 flex-col bg-gradient-to-b from-[#0b1b3f] via-[#0f2557] to-[#0b1b3f] text-slate-300 lg:sticky lg:top-0 lg:flex lg:h-screen">
+      <div className="flex items-center gap-2.5 border-b border-white/10 px-4 py-4">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white p-0.5 shadow-lg shadow-blue-950/50 ring-2 ring-white/20">
+          <Image src="/logo-emblem.png" alt="Logo Santé et Sécurité à Proximité" width={44} height={44} priority className="h-full w-full rounded-full object-contain" />
         </div>
         <div>
-          <p className="text-sm font-black leading-tight text-slate-900">SANTE APROXMITE</p>
-          <p className="text-xs text-slate-400">Gestion sanitaire</p>
+          <p className="text-xs font-black leading-tight tracking-wide text-white">SANTE APROXMITE</p>
+          <p className="text-[11px] text-slate-400">Gestion sanitaire</p>
         </div>
       </div>
 
       <Link
         href="/dashboard/profile"
         className={cn(
-          "mx-3 my-3 flex items-center gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-slate-100",
-          pathname === "/dashboard/profile" && "bg-blue-50"
+          "mx-3 my-3 flex items-center gap-2.5 rounded-xl bg-white/5 px-2 py-2 ring-1 ring-white/10 transition-colors hover:bg-white/10",
+          pathname === "/dashboard/profile" && "bg-white/15"
         )}
         title="Gerer mon profil"
       >
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-600 text-sm font-black text-white">
+        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-sky-400 to-blue-600 text-xs font-black text-white">
           {(user?.fullName || "?").trim().charAt(0).toUpperCase()}
         </div>
         <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-slate-800">{user?.fullName || "Utilisateur"}</p>
-          <span className="text-xs font-bold text-blue-600">{roleChip}</span>
+          <p className="truncate text-xs font-semibold text-white">{user?.fullName || "Utilisateur"}</p>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-sky-300">{roleChip}</span>
         </div>
       </Link>
 
-      <nav className="flex-1 space-y-5 overflow-y-auto px-3 pb-4">
+      <nav className="flex-1 space-y-4 overflow-y-auto px-3 pb-4">
         {Object.entries(sections).map(([section, items]) => (
           <div key={section}>
-            <p className="px-2 pb-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">{section}</p>
+            <p className="px-2 pb-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500">{section}</p>
             <div className="flex flex-col gap-0.5">
               {items.map((item) => {
                 const Icon = ICONS[item.icon] || LayoutDashboard;
@@ -117,11 +118,11 @@ export function Sidebar() {
                     key={`${section}-${item.key}`}
                     href={href}
                     className={cn(
-                      "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900",
-                      active && "bg-blue-50 text-blue-700 font-semibold"
+                      "group flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-slate-300 transition-colors hover:bg-white/10 hover:text-white",
+                      active && "bg-gradient-to-r from-blue-500/90 to-blue-600/70 font-semibold text-white shadow-md shadow-blue-950/40"
                     )}
                   >
-                    <Icon className="h-4 w-4" />
+                    <Icon className={cn("h-4 w-4 shrink-0 text-slate-400 transition-colors group-hover:text-white", active && "text-white")} />
                     {item.label}
                   </Link>
                 );
@@ -131,10 +132,10 @@ export function Sidebar() {
         ))}
       </nav>
 
-      <div className="border-t border-slate-100 p-3">
+      <div className="border-t border-white/10 p-3">
         <button
           onClick={onLogout}
-          className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-500 transition-colors hover:bg-red-50 hover:text-red-600"
+          className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-slate-400 transition-colors hover:bg-red-500/15 hover:text-red-300"
         >
           <LogOut className="h-4 w-4" /> Deconnexion
         </button>

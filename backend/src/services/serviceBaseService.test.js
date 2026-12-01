@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { resolveServiceBases, baseScopeSql, writeServiceBase } from "./serviceBaseService.js";
+import { resolveServiceBases, baseScopeSql, writeServiceBase, deleteServiceBase } from "./serviceBaseService.js";
 const admin={id:"1",roles:["DEVELOPER"]};
 test("service accounts require an active base matching each service role",async()=>{
   const db={query:async()=>({rows:[{id:4,service_type:"SAMU"}]})};
@@ -19,4 +19,8 @@ test("all operational scopes require an assignment or an explicit coordination g
 
 test("base creation is denied to public and operational accounts",async()=>{
   for(const role of ["USER","SAMU","POLICE"]){let status;const res={status(s){status=s;return this;},json(){}};await writeServiceBase({user:{id:1,role}},res);assert.equal(status,403);}
+});
+
+test("base deletion is denied to public and operational accounts",async()=>{
+  for(const role of ["USER","SAMU","SAPEUR_POMPIER"]){let status;const res={status(s){status=s;return this;},json(){}};await deleteServiceBase({user:{id:1,role},params:{id:"3"}},res);assert.equal(status,403);}
 });

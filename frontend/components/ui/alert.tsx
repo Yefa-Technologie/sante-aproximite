@@ -15,7 +15,7 @@ function Alert({
   return (
     <div
       role="alert"
-      className={cn("rounded-lg border px-3 py-2 text-sm font-medium", styles, className)}
+      className={cn("rounded-xl border px-3 py-2 text-sm font-medium shadow-sm", styles, className)}
       {...props}
     />
   );

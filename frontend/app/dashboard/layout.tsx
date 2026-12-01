@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useAuthStore } from "@/lib/auth-store";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Topbar } from "@/components/layout/Topbar";
@@ -10,6 +10,7 @@ import { apiFetch } from "@/lib/api-client";
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
+  const pathname = usePathname();
   const { token, ready, hydrate } = useAuthStore();
   const [verifiedToken, setVerifiedToken] = useState("");
   const [sessionError, setSessionError] = useState("");
@@ -65,11 +66,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   }
 
   return (
-    <div className="flex min-h-screen bg-[var(--background)]">
+    <div className="flex min-h-screen">
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar />
-        <main className="flex-1 p-4 sm:p-6">{children}</main>
+        <main className="flex-1 px-4 py-5 sm:px-6 lg:px-8"><div key={pathname} className="page-in mx-auto w-full max-w-[1400px]">{children}</div></main>
       </div>
     </div>
   );
