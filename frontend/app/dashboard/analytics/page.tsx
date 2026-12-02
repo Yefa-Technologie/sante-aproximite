@@ -84,7 +84,7 @@ export default function AnalyticsPage() {
         <KpiCard icon={Building2} tag="CENTRES" value={centers.length} sub="Total enregistres" accent="blue" />
         <KpiCard icon={CheckCircle2} tag="APPROUVES" value={approved} sub={`${pending} en attente, ${rejected} rejetes`} accent="green" />
         <KpiCard icon={FileText} tag="PLAINTES" value={complaints.length} sub="Toutes periodes" accent="amber" />
-        <KpiCard icon={Users} tag="UTILISATEURS" value={users.length} sub="Comptes crees" accent="slate" />
+        <KpiCard icon={Users} tag="UTILISATEURS" value={users.length} sub="Comptes crees" accent="purple" />
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">

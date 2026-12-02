@@ -4,9 +4,9 @@ import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
-import { Menu, X, LogOut, UserRound } from "lucide-react";
+import { Menu, X, LogOut, Bell, ChevronDown } from "lucide-react";
 import { useAuthStore } from "@/lib/auth-store";
-import { getNavItems } from "@/lib/roles";
+import { getNavItems, getRoleChipLabel } from "@/lib/roles";
 import { AssistantQuotaNotice } from "./AssistantQuotaNotice";
 
 export function Topbar() {
@@ -15,7 +15,7 @@ export function Topbar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const navItems = getNavItems(user);
-  const today = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long" }).format(new Date());
+  const initials = (user?.fullName || "?").trim().split(/\s+/).slice(0, 2).map((w) => w.charAt(0).toUpperCase()).join("");
 
   function onLogout() {
     logout();
@@ -23,9 +23,9 @@ export function Topbar() {
   }
 
   return (
-    <header className="sticky top-0 z-20 flex flex-col border-b border-slate-200/70 bg-white/75 backdrop-blur-xl">
-      <div className="flex items-center justify-between px-4 py-2.5 sm:px-6">
-        <div className="flex items-center gap-3">
+    <header className="sticky top-0 z-20 flex flex-col border-b border-slate-200 bg-white">
+      <div className="flex h-16 items-stretch justify-between">
+        <div className="flex min-w-0 items-center gap-3 px-4 sm:px-6">
           <button
             className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 lg:hidden"
             onClick={() => setOpen((v) => !v)}
@@ -33,28 +33,33 @@ export function Topbar() {
           >
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
-          <Image src="/logo-emblem.png" alt="" width={32} height={32} className="h-8 w-8 rounded-full bg-white ring-1 ring-slate-200 lg:hidden" />
-          <div>
-            <p className="text-[13px] font-bold text-slate-900">Sante Aproximite Platform</p>
-            <p className="hidden text-[11px] text-slate-400 sm:block">Ecosysteme de pilotage des centres de sante</p>
+          <Image src="/logo-emblem.png" alt="" width={44} height={44} className="h-10 w-10 shrink-0 object-contain" />
+          <div className="min-w-0 leading-tight">
+            <p className="truncate text-lg font-black tracking-tight text-[#0e7a3c]">SANTÉ APROXIMITÉ</p>
+            <p className="hidden truncate text-xs font-medium text-slate-700 sm:block">Plateforme de santé et de sécurité de proximité</p>
           </div>
         </div>
-        <div className="flex items-center gap-3">
-          <div className="hidden text-right sm:block">
-            <p className="text-xs font-bold text-slate-700">Ministere de la Sante</p>
-            <p className="text-[11px] text-slate-400">Service digital des etablissements</p>
+        <div className="flex items-stretch">
+          <div className="hidden items-center px-5 md:flex" aria-label="Côte d’Ivoire">
+            <span className="flex h-8 w-14 overflow-hidden rounded-sm shadow-sm ring-1 ring-slate-200">
+              <span className="flex-1 bg-[#f77f00]" /><span className="flex-1 bg-white" /><span className="flex-1 bg-[#009e60]" />
+            </span>
           </div>
+          <Link href="/dashboard/emergency-alerts" className="hidden items-center border-l border-slate-200 px-5 text-blue-600 transition hover:bg-slate-50 sm:flex" title="Alertes">
+            <Bell className="h-5 w-5" />
+          </Link>
           <Link
             href="/dashboard/profile"
-            className="flex items-center gap-2 rounded-full bg-white py-1 pl-1 pr-3 text-xs font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200 transition hover:ring-blue-300"
-            title="Gerer mon profil"
+            className="flex items-center gap-3 border-l border-slate-200 px-4 transition hover:bg-slate-50 sm:px-5"
+            title="Gérer mon profil"
           >
-            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-sky-400 to-blue-600 text-white">
-              <UserRound className="h-3.5 w-3.5" />
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-50 text-xs font-black text-blue-700 ring-2 ring-blue-100">{initials}</span>
+            <span className="hidden min-w-0 leading-tight sm:block">
+              <span className="block max-w-[14rem] truncate text-sm font-bold text-slate-900">{user?.fullName || "Mon profil"}</span>
+              <span className="block max-w-[14rem] truncate text-xs font-medium text-[#0e7a3c]">{getRoleChipLabel(user)}</span>
             </span>
-            <span className="max-w-[10rem] truncate">{user?.fullName || "Mon profil"}</span>
+            <ChevronDown className="hidden h-4 w-4 text-slate-400 sm:block" />
           </Link>
-          <span className="hidden rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-500 md:block">{today}</span>
         </div>
       </div>
 
@@ -69,7 +74,7 @@ export function Topbar() {
                 href={href}
                 onClick={() => setOpen(false)}
                 className={`rounded-lg px-3 py-2 text-sm font-medium ${
-                  pathname === href ? "bg-blue-50 text-blue-700" : "text-slate-600 hover:bg-slate-100"
+                  pathname === href ? "bg-orange-500 text-white" : "text-slate-600 hover:bg-slate-100"
                 }`}
               >
                 {item.label}

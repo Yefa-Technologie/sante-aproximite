@@ -158,7 +158,7 @@ function GenericOverview() {
             value={regionsCount}
             sub="Regions actives"
             detail={`Districts : ${districtsCount || "-"}`}
-            accent="slate"
+            accent="purple"
           />
         )}
         <KpiCard
@@ -167,12 +167,12 @@ function GenericOverview() {
           value={newComplaintsCount}
           sub="Nouvelles plaintes recues"
           detail={regulator ? `${usersCount} utilisateurs` : `Total : ${complaints.length}`}
-          accent="amber"
+          accent="orange"
         />
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-blue-950 px-6 py-4 text-white">
-        <p className="text-sm font-semibold text-blue-200">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-[#0a5f2e] px-6 py-4 text-white">
+        <p className="text-sm font-semibold text-emerald-100">
           <Clock3 className="mr-1.5 inline h-4 w-4" />
           {new Date().getFullYear()} - Vue globale
         </p>

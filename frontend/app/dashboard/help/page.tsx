@@ -41,7 +41,7 @@ export default function HelpPage() {
         })}
       </div>
 
-      <div className="rounded-2xl bg-blue-950 p-6 text-center text-white">
+      <div className="rounded-2xl bg-[#0a5f2e] p-6 text-center text-white">
         <p className="text-sm font-semibold text-blue-100">Pas de reponse a votre question ?</p>
         <a
           href="mailto:yefa.technologie@gmail.com"

@@ -177,7 +177,7 @@ export function EmergencyResponderOverview({
           onClick={() => router.push("/dashboard/emergency-alerts")}
           detail={stats.nonTraite === 0 ? "Aucune alerte en attente ✓" : undefined}
         />
-        <KpiCard icon={Ambulance} tag="EN COURS" value={stats.enCours} sub="Interventions actives" accent="amber" />
+        <KpiCard icon={Ambulance} tag="EN COURS" value={stats.enCours} sub="Interventions actives" accent="orange" />
         <KpiCard
           icon={CheckCircle2}
           tag="TERMINEES"
@@ -186,7 +186,7 @@ export function EmergencyResponderOverview({
           accent="green"
           detail={`Taux de resolution ${traitementRate}%`}
         />
-        <KpiCard icon={Archive} tag="CLOTUREES" value={stats.rejete} sub="Dossiers clos" accent="slate" />
+        <KpiCard icon={Archive} tag="CLOTUREES" value={stats.rejete} sub="Dossiers clos" accent="purple" />
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_320px]">

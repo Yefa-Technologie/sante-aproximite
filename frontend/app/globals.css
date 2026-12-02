@@ -2,12 +2,14 @@
 
 :root {
   /* Bleu de marque YEFA Technologie (#1A56DB) sur un fond clair et calme. */
-  --background: #f3f6fb;
+  --background: #f6f8fb;
   --foreground: #0f172a;
   --brand: #1a56db;
   --brand-dark: #1337a4;
   --brand-light: #ebf1ff;
-  --sidebar: #0b1b3f;
+  --sidebar: #0e7a3c;
+  --sidebar-dark: #0a5f2e;
+  --accent-orange: #ea580c;
 }
 
 html {
@@ -24,11 +26,7 @@ html {
 
 body {
   color: var(--foreground);
-  background:
-    radial-gradient(1200px 500px at 100% -10%, rgba(26, 86, 219, 0.10), transparent 60%),
-    radial-gradient(900px 400px at -10% 110%, rgba(14, 165, 233, 0.08), transparent 60%),
-    var(--background);
-  background-attachment: fixed;
+  background: var(--background);
   font-feature-settings: "cv11", "ss01";
   letter-spacing: -0.005em;
 }
