@@ -155,6 +155,7 @@ export async function changeIncidentStatus(kind,req,res,forcedStatus) {
     if(!coordinator && !(next[prior.status]||[]).includes(status) && !( !terminal.includes(prior.status) && ["UNCONFIRMED","DUPLICATE"].includes(status)))throw fail("Transition de statut non autorisée.",409);
     const note=text(req.body?.teamNote||req.body?.reason,1000);
     if(["UNCONFIRMED","DUPLICATE"].includes(status)&&note.length<5)throw fail("Un motif est obligatoire pour ce statut.");
+    if(status==="COMPLETED"&&note.length<5)throw fail("Le rapport d’intervention est obligatoire pour terminer (5 caractères minimum).");
     const lat=req.body?.teamLatitude,lon=req.body?.teamLongitude;
     if((lat!=null||lon!=null)&&!(typeof lat==="number"&&typeof lon==="number"&&Number.isFinite(lat)&&Number.isFinite(lon)&&Math.abs(lat)<=90&&Math.abs(lon)<=180))throw fail("Position de l’équipe invalide.");
     const params=[prior.id,status,Number(req.user.id),note];

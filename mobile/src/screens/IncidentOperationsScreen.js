@@ -41,7 +41,7 @@ export function IncidentOperationsScreen({kind}) {
           team={teamLatitude:fix.coords.latitude,teamLongitude:fix.coords.longitude};
         }}catch{}finally{clearTimeout(timer);}
       }
-      await request(`/incidents/${kind}/${selected.id}/status`,{method:"PATCH",body:{status,reason,teamNote:reason,...team}});setSelected(await request(`/incidents/${kind}/${selected.id}`));await load();}catch(e){setError(e.message);}finally{setBusy(false);}
+      await request(`/incidents/${kind}/${selected.id}/status`,{method:"PATCH",body:{status,reason,teamNote:reason,...team}});setReason("");setSelected(await request(`/incidents/${kind}/${selected.id}`));await load();}catch(e){setError(e.message);}finally{setBusy(false);}
   }
   async function transfer(){
     if(busy)return;setBusy(true);setError("");
@@ -72,8 +72,10 @@ export function IncidentOperationsScreen({kind}) {
         <Text>GPS : {selected.latitude}, {selected.longitude} · précision {selected.accuracyMeters??"non disponible"} m</Text>
         <Pressable onPress={()=>Linking.openURL(`https://www.google.com/maps/dir/?api=1&destination=${selected.latitude},${selected.longitude}&travelmode=driving`).catch(()=>setError("Impossible d’ouvrir la navigation."))}><Text style={{color:C.primary,fontWeight:"700"}}>Naviguer vers le lieu du signalement</Text></Pressable>
         {selected.photos.map((uri,i)=><Image key={i} source={{uri}} style={{width:"100%",height:200,resizeMode:"contain"}}/>)}
-        <TextInput style={shared.input} value={reason} onChangeText={setReason} placeholder="Note ou motif (obligatoire pour non confirmé, doublon ou transfert)" multiline maxLength={1000}/>
-        {next[selected.status]?<Pressable disabled={busy} onPress={()=>change(next[selected.status])}><Text style={{fontWeight:"800",color:C.primary}}>{labels[next[selected.status]]}</Text></Pressable>:null}
+        {next[selected.status]==="COMPLETED"?<Text style={{fontWeight:"800",color:C.red}}>📋 Rapport d’intervention (obligatoire pour terminer)</Text>:null}
+        <TextInput style={[shared.input,next[selected.status]==="COMPLETED"&&{minHeight:110,textAlignVertical:"top"}]} value={reason} onChangeText={setReason} placeholder={next[selected.status]==="COMPLETED"?"Décrivez l’intervention : état de la victime, soins, évacuation, lieu de dépôt…":"Note ou motif (obligatoire pour non confirmé, doublon ou transfert)"} multiline maxLength={1000}/>
+        {next[selected.status]==="COMPLETED"&&reason.trim().length<5?<Text style={{color:C.textMuted}}>{reason.trim().length} / 5 caractères minimum</Text>:null}
+        {next[selected.status]?<Pressable disabled={busy||(next[selected.status]==="COMPLETED"&&reason.trim().length<5)} onPress={()=>change(next[selected.status])}><Text style={{fontWeight:"800",color:next[selected.status]==="COMPLETED"&&reason.trim().length<5?C.textMuted:C.primary}}>{labels[next[selected.status]]}</Text></Pressable>:null}
         {["NEW","ACKNOWLEDGED","EN_ROUTE","ON_SITE"].includes(selected.status)?<View style={{flexDirection:"row",gap:20}}>{["UNCONFIRMED","DUPLICATE"].map(s=><Pressable disabled={busy} key={s} onPress={()=>change(s)}><Text style={{color:C.orange}}>{labels[s]}</Text></Pressable>)}</View>:null}
         {canManage(selected)&&!["COMPLETED","UNCONFIRMED","DUPLICATE","CLOSED","RESOLVED"].includes(selected.status)?<View style={{gap:12,borderTopWidth:1,paddingTop:12}}>
           <Text style={{fontWeight:"800"}}>Transfert / demande de renfort</Text>
