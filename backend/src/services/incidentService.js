@@ -141,7 +141,7 @@ export async function incidentDetail(kind,req,res,{photo=false}={}) {
     const [head,body]=data.split(",");return res.set("X-Content-Type-Options","nosniff").type(head.slice(5).split(";")[0]).send(Buffer.from(body,"base64"));}
   const history=await pool.query(`SELECT h.*,u.full_name AS actor_name FROM incident_history h LEFT JOIN users u ON u.id=h.actor_id WHERE h.kind=$1 AND h.report_id=$2 ORDER BY h.id`,[kind,r.id]);
   const mine=String(r.user_id)===String(req.user.id);
-  res.json({...serializeIncident(r,{forReporter:mine}),history:history.rows.map(h=>mine?{event:h.event,to_status:h.to_status,created_at:h.created_at}:h)});
+  res.json({...serializeIncident(r,{forReporter:mine}),reportMissing:mine?false:await reportMissing(kind,r),history:history.rows.map(h=>mine?{event:h.event,to_status:h.to_status,created_at:h.created_at}:h)});
 }
 export async function changeIncidentStatus(kind,req,res,forcedStatus) {
   await operator(req,kind);
@@ -212,4 +212,31 @@ export async function revokeReinforcement(kind,req,res) {
     await recordIncidentEvent(db,kind,prior.id,req.user,"REINFORCEMENT_REVOKED",prior,{...prior,assigned_base_id:baseId},reason);
     await db.query("COMMIT");res.json({ok:true});
   }catch(e){await db.query("ROLLBACK");throw e;}finally{db.release();}
+}
+
+// A completed intervention has a report when the closing step carried one, or one was added later.
+async function hasInterventionReport(db,kind,r) {
+  if(kind==="medical"&&String(r.team_note||"").trim())return true;
+  const h=await db.query(`SELECT 1 FROM incident_history WHERE kind=$1 AND report_id=$2 AND
+    (event='REPORT_ADDED' OR (event='STATUS' AND to_status='COMPLETED' AND COALESCE(btrim(reason),'')<>'')) LIMIT 1`,[kind,r.id]);
+  return h.rows.length>0;
+}
+export async function reportMissing(kind,r,db=pool) { return r.status==="COMPLETED"&&!(await hasInterventionReport(db,kind,r)); }
+
+// Late report for an intervention closed without one: written once, by the base in charge, and timestamped.
+export async function addInterventionReport(kind,req,res) {
+  await operator(req,kind);
+  const note=text(req.body?.report,1000);
+  if(note.length<5)throw fail("Le rapport d’intervention doit contenir au moins 5 caractères.");
+  const db=await pool.connect();let updated;
+  try {
+    await db.query("BEGIN");
+    const prior=await fetchScoped(db,req,kind,{lock:true});
+    if(prior.status!=="COMPLETED")throw fail("Le rapport après coup ne concerne que les interventions terminées.",409);
+    if(await hasInterventionReport(db,kind,prior))throw fail("Cette intervention a déjà un rapport ; il ne peut pas être remplacé.",409);
+    updated=kind==="medical"?(await db.query("UPDATE emergency_reports SET team_note=$2 WHERE id=$1 RETURNING *",[prior.id,note])).rows[0]:prior;
+    await recordIncidentEvent(db,kind,prior.id,req.user,"REPORT_ADDED",prior,updated,note);
+    await db.query("COMMIT");
+  }catch(e){await db.query("ROLLBACK");throw e;}finally{db.release();}
+  res.set("Cache-Control","no-store").json({message:"Rapport d’intervention enregistré.",report:serializeIncident(updated)});
 }

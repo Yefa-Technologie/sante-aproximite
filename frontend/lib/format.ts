@@ -51,7 +51,7 @@ export function formatDate(value?: string | null) {
 }
 
 export function formatIncidentEvent(event:string) {
-  const labels:Record<string,string>={CREATED:"Signalement reçu",STATUS:"Statut modifié",TRANSFER:"Transfert",REINFORCEMENT:"Renfort autorisé",REINFORCEMENT_REVOKED:"Autorisation de renfort retirée",CENTER_DEACTIVATED:"Centre désactivé : réaffectation nécessaire",MIGRATED_TO_QUEUE:"Dossier historique à affecter"};
+  const labels:Record<string,string>={CREATED:"Signalement reçu",STATUS:"Statut modifié",TRANSFER:"Transfert",REINFORCEMENT:"Renfort autorisé",REINFORCEMENT_REVOKED:"Autorisation de renfort retirée",CENTER_DEACTIVATED:"Centre désactivé : réaffectation nécessaire",MIGRATED_TO_QUEUE:"Dossier historique à affecter",ZONE_REROUTED:"Affecté automatiquement par zone",REPORT_ADDED:"Rapport d’intervention ajouté après coup"};
   return labels[event] || "Mise à jour";
 }
 export function formatAssignmentReason(reason:string) {

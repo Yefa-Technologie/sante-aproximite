@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { requireAuth } from "../middlewares/authMiddleware.js";
 import { readPolicy,writePolicy,readAccess,listAccess,writeAccess,listZones,writeZone,deleteZone,createSelectedZones } from "../controllers/incidentConfigController.js";
-import { listIncidents,incidentDetail,transferIncident,changeIncidentStatus,transferTargets,revokeReinforcement } from "../services/incidentService.js";
+import { listIncidents,incidentDetail,transferIncident,changeIncidentStatus,transferTargets,revokeReinforcement,addInterventionReport } from "../services/incidentService.js";
 export function createIncidentRouter({auth=requireAuth}={}) {
 const router=Router();
 const safe=fn=>(req,res,next)=>Promise.resolve(fn(req,res,next)).catch(next);
@@ -19,6 +19,7 @@ router.get("/:kind",safe((req,res)=>listIncidents(req.incidentKind,req,res)));
 router.get("/:kind/:id/photos/:index",safe((req,res)=>incidentDetail(req.incidentKind,req,res,{photo:true})));
 router.get("/:kind/:id",safe((req,res)=>incidentDetail(req.incidentKind,req,res)));
 router.patch("/:kind/:id/status",safe((req,res)=>changeIncidentStatus(req.incidentKind,req,res)));
+router.post("/:kind/:id/report",safe((req,res)=>addInterventionReport(req.incidentKind,req,res)));
 router.post("/:kind/:id/transfer",safe((req,res)=>transferIncident(req.incidentKind,req,res)));
 router.post("/:kind/:id/revoke-reinforcement",safe((req,res)=>revokeReinforcement(req.incidentKind,req,res)));
 return router;

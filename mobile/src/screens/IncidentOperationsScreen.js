@@ -7,7 +7,7 @@ import { apiFetch } from "../api/client";
 import { useAuth } from "../context/AuthContext";
 import { C,shared } from "../theme";
 const labels={PENDING_ASSIGNMENT:"À affecter",NEW:"Nouveau",ACKNOWLEDGED:"Pris en charge",EN_ROUTE:"Équipe envoyée",ON_SITE:"Sur place",COMPLETED:"Intervention terminée",UNCONFIRMED:"Non confirmé",DUPLICATE:"Doublon",CLOSED:"Clôturé",RESOLVED:"Intervention terminée"};
-const events={CREATED:"Signalement reçu",STATUS:"Statut modifié",TRANSFER:"Transfert",REINFORCEMENT:"Renfort autorisé",REINFORCEMENT_REVOKED:"Renfort retiré",CENTER_DEACTIVATED:"Centre désactivé",MIGRATED_TO_QUEUE:"Dossier historique à affecter"};
+const events={CREATED:"Signalement reçu",STATUS:"Statut modifié",TRANSFER:"Transfert",REINFORCEMENT:"Renfort autorisé",REINFORCEMENT_REVOKED:"Renfort retiré",CENTER_DEACTIVATED:"Centre désactivé",MIGRATED_TO_QUEUE:"Dossier historique à affecter",ZONE_REROUTED:"Affecté par zone",REPORT_ADDED:"Rapport ajouté après coup"};
 const assignmentReasons={OUTSIDE_ZONE:"Aucun périmètre ne couvre cette position",AMBIGUOUS_ZONE:"Plusieurs centres couvrent cette position",INACTIVE_CENTER:"Centre compétent inactif",LEGACY_UNASSIGNED:"Dossier historique à affecter"};
 const next={NEW:"ACKNOWLEDGED",ACKNOWLEDGED:"EN_ROUTE",EN_ROUTE:"ON_SITE",ON_SITE:"COMPLETED"};
 export function IncidentOperationsScreen({kind}) {
@@ -43,6 +43,10 @@ export function IncidentOperationsScreen({kind}) {
       }
       await request(`/incidents/${kind}/${selected.id}/status`,{method:"PATCH",body:{status,reason,teamNote:reason,...team}});setReason("");setSelected(await request(`/incidents/${kind}/${selected.id}`));await load();}catch(e){setError(e.message);}finally{setBusy(false);}
   }
+  async function addReport(){
+    if(busy)return;setBusy(true);setError("");
+    try{await request(`/incidents/${kind}/${selected.id}/report`,{method:"POST",body:{report:reason}});setReason("");setSelected(await request(`/incidents/${kind}/${selected.id}`));await load();}catch(e){setError(e.message);}finally{setBusy(false);}
+  }
   async function transfer(){
     if(busy)return;setBusy(true);setError("");
     try{await request(`/incidents/${kind}/${selected.id}/transfer`,{method:"POST",body:{mode,targetBaseId:target,reason,authorizeTarget:authorize}});setSelected(null);await load();}catch(e){setError(e.message);}finally{setBusy(false);}
@@ -73,6 +77,12 @@ export function IncidentOperationsScreen({kind}) {
         <Pressable onPress={()=>Linking.openURL(`https://www.google.com/maps/dir/?api=1&destination=${selected.latitude},${selected.longitude}&travelmode=driving`).catch(()=>setError("Impossible d’ouvrir la navigation."))}><Text style={{color:C.primary,fontWeight:"700"}}>Naviguer vers le lieu du signalement</Text></Pressable>
         {selected.photos.map((uri,i)=><Image key={i} source={{uri}} style={{width:"100%",height:200,resizeMode:"contain"}}/>)}
         {next[selected.status]==="COMPLETED"?<Text style={{fontWeight:"800",color:C.red}}>📋 Rapport d’intervention (obligatoire pour terminer)</Text>:null}
+        {selected.reportMissing?<View style={{gap:8,padding:12,borderRadius:12,backgroundColor:"#FEF2F2"}}>
+          <Text style={{fontWeight:"800",color:C.red}}>📋 Rapport d’intervention manquant</Text>
+          <Text style={{color:C.textMed}}>Cette intervention a été terminée sans rapport. Rédigez-le maintenant : il sera horodaté dans l’historique et ne pourra plus être modifié.</Text>
+          <Pressable disabled={busy||reason.trim().length<5} onPress={addReport}><Text style={{fontWeight:"800",color:reason.trim().length<5?C.textMuted:C.primary}}>Enregistrer le rapport ({reason.trim().length}/5 min.)</Text></Pressable>
+        </View>:null}
+        {selected.teamNote&&selected.status==="COMPLETED"?<View style={{gap:4,padding:12,borderRadius:12,backgroundColor:"#F0FDF4"}}><Text style={{fontWeight:"800",color:"#15803D"}}>📋 Rapport d’intervention</Text><Text>{selected.teamNote}</Text></View>:null}
         <TextInput style={[shared.input,next[selected.status]==="COMPLETED"&&{minHeight:110,textAlignVertical:"top"}]} value={reason} onChangeText={setReason} placeholder={next[selected.status]==="COMPLETED"?"Décrivez l’intervention : état de la victime, soins, évacuation, lieu de dépôt…":"Note ou motif (obligatoire pour non confirmé, doublon ou transfert)"} multiline maxLength={1000}/>
         {next[selected.status]==="COMPLETED"&&reason.trim().length<5?<Text style={{color:C.textMuted}}>{reason.trim().length} / 5 caractères minimum</Text>:null}
         {next[selected.status]?<Pressable disabled={busy||(next[selected.status]==="COMPLETED"&&reason.trim().length<5)} onPress={()=>change(next[selected.status])}><Text style={{fontWeight:"800",color:next[selected.status]==="COMPLETED"&&reason.trim().length<5?C.textMuted:C.primary}}>{labels[next[selected.status]]}</Text></Pressable>:null}
