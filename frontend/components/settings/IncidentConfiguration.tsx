@@ -1,6 +1,7 @@
 "use client";
 import {useEffect,useMemo,useState} from "react";
 import {baseMapColor} from "@/lib/base-map-color";
+import {Trash2} from "lucide-react";
 import {apiFetch} from "@/lib/api-client";
 import {Button} from "@/components/ui/button";
 import {Input} from "@/components/ui/input";
@@ -39,7 +40,7 @@ export function IncidentConfiguration({token}:{token:string}) {
       <h3 className="text-lg font-bold">Zones d’intervention par base</h3>
       {zoneGroups.map(group=><section key={group.id} aria-labelledby={`zone-base-${group.id}`} className="overflow-hidden rounded-xl border bg-white">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b bg-slate-50 px-5 py-4"><div><h4 id={`zone-base-${group.id}`} className="font-bold"><span aria-hidden="true" style={{color:baseMapColor(group.id)}}>●</span> {group.name}</h4>{group.base?<p className="text-sm text-slate-600">{group.base.serviceType.replaceAll("_"," ")} · {group.base.city} · {group.base.isActive?"Base active":"Base inactive"}</p>:null}</div><p className="text-sm text-slate-600">{group.zones.length} zone(s) · {group.zones.filter(z=>z.is_active).length} active(s)</p></div>
-        <div className="grid gap-3 p-4 sm:grid-cols-2">{group.zones.map(z=><div key={z.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3"><div><strong>{z.name}</strong><p className="text-sm text-slate-600">{z.is_active?"Active":"Inactive"}{z.is_test?" · FICTIVE — TEST":""}</p></div><Button disabled={busy} variant="outline" onClick={()=>void save(()=>apiFetch(`/incidents/zones/${z.id}`,{token,method:"PUT",body:{name:z.name,baseId:z.base_id,geometry:z.geometry,isActive:!z.is_active,isTest:z.is_test}}),z.is_active?"Zone désactivée.":"Zone activée.")}>{z.is_active?"Désactiver la zone":"Activer la zone"}</Button></div>)}</div>
+        <div className="grid gap-3 p-4 sm:grid-cols-2">{group.zones.map(z=><div key={z.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3"><div><strong>{z.name}</strong><p className="text-sm text-slate-600">{z.is_active?"Active":"Inactive"}{z.is_test?" · FICTIVE — TEST":""}</p></div><div className="flex flex-wrap gap-2"><Button disabled={busy} variant="outline" onClick={()=>void save(()=>apiFetch(`/incidents/zones/${z.id}`,{token,method:"PUT",body:{name:z.name,baseId:z.base_id,geometry:z.geometry,isActive:!z.is_active,isTest:z.is_test}}),z.is_active?"Zone désactivée.":"Zone activée.")}>{z.is_active?"Désactiver la zone":"Activer la zone"}</Button><Button type="button" disabled={busy} variant="danger" onClick={()=>{if(window.confirm(`Retirer définitivement la zone « ${z.name} » de ${group.name} ?`))void save(()=>apiFetch(`/incidents/zones/${z.id}`,{token,method:"DELETE"}),"Zone retirée de la base.");}}><Trash2 className="h-3.5 w-3.5"/>Retirer</Button></div></div>)}</div>
       </section>)}
       {!zoneGroups.length?<p className="text-sm text-slate-600">Aucune zone enregistrée. Sélectionnez les territoires sur la carte pour les affecter à une base.</p>:null}
     </section>
