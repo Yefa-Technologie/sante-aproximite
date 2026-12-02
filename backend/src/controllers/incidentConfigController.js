@@ -3,6 +3,7 @@ import { canManageBases } from "../services/serviceBaseService.js";
 import { getIncidentPolicy,fail } from "../services/incidentPolicy.js";
 import { getIncidentAccess } from "../services/incidentAccess.js";
 import { validatePolygon } from "../services/incidentGeometry.js";
+import { rerouteUnassignedIncidents } from "../services/incidentCenterLifecycle.js";
 export async function readPolicy(req,res) {res.set("Cache-Control","no-store").json(await getIncidentPolicy());}
 export async function writePolicy(req,res) {
   if(!canManageBases(req.user)) throw fail("Gestion des paramètres réservée à l’administration.",403);
@@ -64,7 +65,23 @@ export async function writeZone(req,res) {
       r=await db.query("UPDATE emergency_zones SET base_id=$1,name=$2,geometry=$3,is_active=$4,is_test=$5,updated_by=$6,updated_at=NOW() WHERE id=$7 RETURNING *",[...values,id]);
       if(!r.rows.length) throw fail("Zone introuvable.",404);
     }else r=await db.query("INSERT INTO emergency_zones(base_id,name,geometry,is_active,is_test,updated_by) VALUES($1,$2,$3,$4,$5,$6) RETURNING *",values);
-    await db.query("COMMIT");res.status(req.params.id?200:201).json(r.rows[0]);
+    const rerouted=await rerouteUnassignedIncidents(db,Number(req.user.id));
+    await db.query("COMMIT");res.status(req.params.id?200:201).json({...r.rows[0],rerouted});
+  }catch(e){await db.query("ROLLBACK");throw e;}finally{db.release();}
+}
+
+export async function deleteZone(req,res) {
+  if(!canManageBases(req.user)) throw fail("Gestion des zones réservée à l’administration.",403);
+  const id=Number(req.params.id);
+  if(!Number.isSafeInteger(id)||id<=0) throw fail("Zone invalide.");
+  const db=await pool.connect();
+  try {
+    await db.query("BEGIN");
+    const removed=await db.query("DELETE FROM emergency_zones WHERE id=$1 RETURNING id",[id]);
+    if(!removed.rows.length) throw fail("Zone introuvable.",404);
+    const rerouted=await rerouteUnassignedIncidents(db,Number(req.user.id));
+    await db.query("COMMIT");
+    res.json({ok:true,rerouted});
   }catch(e){await db.query("ROLLBACK");throw e;}finally{db.release();}
 }
 
@@ -92,6 +109,7 @@ export async function createSelectedZones(req,res) {
       const r=await db.query("INSERT INTO emergency_zones(base_id,name,geometry,is_active,is_test,updated_by) VALUES($1,$2,$3,TRUE,$4,$5) RETURNING *",[baseId,z.name,geometry,b.isTest,Number(req.user.id)]);
       saved.push(r.rows[0]);
     }
-    await db.query("COMMIT");res.status(201).json({zones:saved});
+    const rerouted=await rerouteUnassignedIncidents(db,Number(req.user.id));
+    await db.query("COMMIT");res.status(201).json({zones:saved,rerouted});
   }catch(e){await db.query("ROLLBACK");throw e;}finally{db.release();}
 }

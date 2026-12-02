@@ -17,7 +17,7 @@
   powershell -ExecutionPolicy Bypass -File scripts\build-apk.ps1 -Profile preview
 #>
 param(
-  [ValidateSet("production", "preview")]
+  [ValidateSet("production", "preview", "production-public", "production-sante", "production-secours")]
   [string]$Profile = "production",
   [switch]$Install,
   [int]$MaxAttempts = 3,

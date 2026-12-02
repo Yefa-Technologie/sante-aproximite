@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { requireAuth } from "../middlewares/authMiddleware.js";
-import { readPolicy,writePolicy,readAccess,listAccess,writeAccess,listZones,writeZone,createSelectedZones } from "../controllers/incidentConfigController.js";
+import { readPolicy,writePolicy,readAccess,listAccess,writeAccess,listZones,writeZone,deleteZone,createSelectedZones } from "../controllers/incidentConfigController.js";
 import { listIncidents,incidentDetail,transferIncident,changeIncidentStatus,transferTargets,revokeReinforcement } from "../services/incidentService.js";
 export function createIncidentRouter({auth=requireAuth}={}) {
 const router=Router();
@@ -10,7 +10,7 @@ router.get("/policy",safe(readPolicy));router.put("/policy",safe(writePolicy));
 router.get("/access/mine",safe(readAccess));router.get("/access",safe(listAccess));router.put("/access/:userId",safe(writeAccess));
 router.get("/transfer-targets",safe(transferTargets));
 router.post("/zones/selection",safe(createSelectedZones));
-router.get("/zones",safe(listZones));router.post("/zones",safe(writeZone));router.put("/zones/:id",safe(writeZone));
+router.get("/zones",safe(listZones));router.post("/zones",safe(writeZone));router.put("/zones/:id",safe(writeZone));router.delete("/zones/:id",safe(deleteZone));
 router.use("/:kind",(req,res,next)=>{if(!["medical","security"].includes(req.params.kind))return res.sendStatus(404);req.incidentKind=req.params.kind;next();});
 router.get("/:kind/map",safe((req,res)=>listIncidents(req.incidentKind,req,res)));
 router.get("/:kind/stats",safe((req,res)=>listIncidents(req.incidentKind,req,res,{stats:true})));

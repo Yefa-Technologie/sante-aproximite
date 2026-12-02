@@ -10,6 +10,7 @@ import { ProjectDigitalizationModal } from "./components/ProjectDigitalizationMo
 import { DonationModal } from "./components/DonationModal";
 import { fetchModuleSettings, loadCachedModuleSettings } from "./storage/moduleSettings";
 import { registerForPushNotifications } from "./notifications";
+import { variantAllows, appNameForRoles, variantConfig } from "./appVariant";
 import { LocalEmergencyAlerts } from "./components/LocalEmergencyAlerts";
 
 const APP_VERSION = "1.0.0";
@@ -337,6 +338,21 @@ export function Root() {
   }
 
   if (!user) return <AuthScreen />;
+
+  // Each APK serves one audience: a mismatching account is told which application to install.
+  if (!variantAllows(normalizedRoles)) {
+    return (
+      <SafeAreaView style={[styles.centered, { padding: 28, gap: 14 }]}>
+        <Text style={{ fontSize: 18, fontWeight: "800", color: C.textDark, textAlign: "center" }}>Compte non pris en charge</Text>
+        <Text style={{ fontSize: 14, color: C.textMed, textAlign: "center" }}>
+          Ce compte n’est pas destiné à « {variantConfig?.title} ». Installez l’application « {appNameForRoles(normalizedRoles)} » pour vous connecter.
+        </Text>
+        <Pressable onPress={logout} accessibilityRole="button" style={{ backgroundColor: C.primary, paddingHorizontal: 22, paddingVertical: 12, borderRadius: 12 }}>
+          <Text style={{ color: "#fff", fontWeight: "700" }}>Se déconnecter</Text>
+        </Pressable>
+      </SafeAreaView>
+    );
+  }
 
   function renderCurrentScreen() {
     if (currentTab === "assistant") {

@@ -14,10 +14,11 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { apiFetch } from "../api/client";
 import { useAuth } from "../context/AuthContext";
+import { variantConfig } from "../appVariant";
 
 export function AuthScreen() {
   const { login } = useAuth();
-  const [profileType, setProfileType] = useState("USER");
+  const [profileType, setProfileType] = useState(variantConfig?.profile || "USER");
   const [hasAccount, setHasAccount] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
@@ -94,8 +95,8 @@ export function AuthScreen() {
             <View style={styles.heroLogoPanel}>
               <Image source={require("../../assets/logo-sante.png")} style={styles.heroLogo} resizeMode="contain" />
             </View>
-            <Text style={styles.title}>Sante Aproximite</Text>
-            <Text style={styles.heroSubtitle}>Plateforme mobile de signalement, d'orientation sanitaire et de securite de proximite.</Text>
+            <Text style={styles.title}>{variantConfig?.title || "Sante Aproximite"}</Text>
+            <Text style={styles.heroSubtitle}>{variantConfig?.subtitle || "Plateforme mobile de signalement, d'orientation sanitaire et de securite de proximite."}</Text>
             <View style={styles.heroBadgeRow}>
               <Text style={styles.heroBadge}>Urgence 24/7</Text>
               <Text style={styles.heroBadge}>Geolocalisation</Text>
@@ -103,7 +104,7 @@ export function AuthScreen() {
           </View>
 
           <View style={styles.formCard}>
-            <View style={styles.roleRow}>
+            {!variantConfig ? <View style={styles.roleRow}>
               <Pressable
                 style={[styles.roleButton, profileType === "USER" && styles.roleButtonActive]}
                 onPress={() => {
@@ -139,7 +140,7 @@ export function AuthScreen() {
                   Secours / Sécurités
                 </Text>
               </Pressable>
-            </View>
+            </View> : null}
             <Text style={styles.subtitle}>
               {profileType === "USER"
                 ? hasAccount

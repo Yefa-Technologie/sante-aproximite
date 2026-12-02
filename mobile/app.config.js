@@ -36,24 +36,35 @@ export default ({ config }) => {
       : (lanIp ? `http://${lanIp}:8081/api` : (process.env.EXPO_PUBLIC_API_URL_DEV || process.env.EXPO_PUBLIC_API_URL));
   const googleMapsApiKey = process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY || "";
 
+  // Three Android apps from the same code: public (citizens), sante (health facilities),
+  // secours (rescue & security). The public app keeps the historical package so updates install over it.
+  const VARIANTS = {
+    public:  { name: "Sante Aproximite",         package: "com.yefa.sante" },
+    sante:   { name: "Sante Aproximite Pro",     package: "com.yefa.sante.etablissement" },
+    secours: { name: "Sante Aproximite Secours", package: "com.yefa.sante.secours" },
+  };
+  const appVariant = VARIANTS[process.env.APP_VARIANT] ? process.env.APP_VARIANT : "all";
+  const variant = VARIANTS[appVariant] || VARIANTS.public;
+
   return {
     ...config,
-    name: "Sante Aproximite",
+    name: variant.name,
     updates: {
       enabled: false,
     },
     android: {
       ...(config.android || {}),
-      package: "com.yefa.sante",
+      package: variant.package,
     },
     ios: {
       ...(config.ios || {}),
-      bundleIdentifier: "com.yefa.sante",
+      bundleIdentifier: variant.package,
     },
     extra: {
       ...(config?.extra || {}),
       apiUrl,
-      googleMapsApiKey
+      googleMapsApiKey,
+      appVariant
     }
   };
 };

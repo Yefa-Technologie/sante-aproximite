@@ -2,19 +2,23 @@ import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, AppState, Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { apiFetch } from "../api/client";
-import { subscribeLocalEmergencyNotifications } from "../notifications";
+import { subscribeLocalEmergencyNotifications, notifyNewLocalAlert } from "../notifications";
 import { C } from "../theme";
 const statusLabel={PENDING_ASSIGNMENT:"À affecter",NEW:"Nouveau",ACKNOWLEDGED:"Pris en charge",EN_ROUTE:"Équipe en route",ON_SITE:"Équipe sur place"};
 export function LocalEmergencyAlerts({token,onNavigate}) {
   const [open,setOpen]=useState(false),[alerts,setAlerts]=useState([]),[bases,setBases]=useState([]);
   const [needsAssignment,setNeedsAssignment]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState("");
-  const active=useRef(true),pending=useRef(false);
+  const active=useRef(true),pending=useRef(false),known=useRef(null);
   async function refresh() {
     if(pending.current || AppState.currentState!=="active")return;
     pending.current=true;setBusy(true);
     try {
       const data=await apiFetch("/emergency-reports/local-alerts",{token,queueOffline:false,cache:false});
-      if(active.current){setAlerts(data.alerts||[]);setBases(data.bases||[]);setNeedsAssignment(!!data.needsAssignment);setError("");}
+      const list=data.alerts||[];
+      // First load only records what exists; afterwards every unseen NEW/PENDING alert rings once.
+      if(known.current){for(const a of list){const key=`${a.kind}-${a.id}`;if(!known.current.has(key)&&["NEW","PENDING_ASSIGNMENT"].includes(a.status))void notifyNewLocalAlert(a);}}
+      known.current=new Set(list.map(a=>`${a.kind}-${a.id}`));
+      if(active.current){setAlerts(list);setBases(data.bases||[]);setNeedsAssignment(!!data.needsAssignment);setError("");}
     } catch(e){if(active.current){setAlerts([]);setError(e.message||"Impossible d’actualiser les alertes.");}}
     finally{pending.current=false;if(active.current)setBusy(false);}
   }

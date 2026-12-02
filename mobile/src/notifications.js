@@ -74,3 +74,23 @@ export async function unregisterDeviceNotifications(token) {
   if(token&&deviceToken)await apiFetch("/push-tokens",{token,method:"DELETE",body:{token:deviceToken},queueOffline:false,timeoutMs:3000}).catch(()=>{});
   await AsyncStorage.removeItem(DEVICE_PUSH_KEY);
 }
+
+// Local banner + sound for a newly detected alert (no Firebase needed; works while the app runs).
+export async function notifyNewLocalAlert(alert) {
+  if (isExpoGo) return;
+  try {
+    const Notifications = require("expo-notifications");
+    if (Platform.OS === "android") {
+      await Notifications.setNotificationChannelAsync("alerts", { name: "Alertes d'urgence", importance: Notifications.AndroidImportance.MAX, sound: "default", vibrationPattern: [0, 400, 200, 400] });
+    }
+    await Notifications.scheduleNotificationAsync({
+      content: {
+        title: alert.kind === "security" ? "🚨 Nouvelle alerte sécurité" : "🚑 Nouvelle urgence pour votre base",
+        body: `${String(alert.targetService || "").replaceAll("_", " ")}${alert.city ? " · " + alert.city : ""} — ouvrez l’application pour intervenir.`,
+        sound: "default",
+        data: { type: "LOCAL_EMERGENCY_ALERT", reportId: alert.id, kind: alert.kind },
+      },
+      trigger: Platform.OS === "android" ? { channelId: "alerts" } : null,
+    });
+  } catch { /* notification locale non critique */ }
+}
