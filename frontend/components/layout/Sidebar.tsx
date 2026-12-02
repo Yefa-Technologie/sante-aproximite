@@ -1,6 +1,6 @@
 "use client";
 
-import {useEffect} from "react";
+import {useEffect, useState} from "react";
 import {apiFetch} from "@/lib/api-client";
 import Link from "next/link";
 import Image from "next/image";
@@ -24,12 +24,15 @@ import {
   Users,
   ShieldAlert,
   LogOut,
+  ChevronDown,
+  ChevronsDownUp,
+  ChevronsUpDown,
   UserRound,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/lib/auth-store";
-import { getNavItems } from "@/lib/roles";
+import { getNavItems, type NavItem } from "@/lib/roles";
 
 const ICONS: Record<string, LucideIcon> = {
   "layout-dashboard": LayoutDashboard,
@@ -52,6 +55,23 @@ const ICONS: Record<string, LucideIcon> = {
   user: UserRound,
 };
 
+// Chaque ancienne section devient un module du menu, comme sur la maquette.
+const MODULES: { id: string; label: string; icon: LucideIcon; sections: string[] }[] = [
+  { id: "urgences", label: "Urgences et sécurité", icon: Siren, sections: ["URGENCES", "SECURITE"] },
+  { id: "soins", label: "Réseau de soins", icon: Hospital, sections: ["RESEAU DE SOINS", "SUIVI SANITAIRE"] },
+  { id: "qualite", label: "Qualité et satisfaction", icon: Star, sections: ["QUALITE"] },
+  { id: "stats", label: "Statistiques", icon: LineChart, sections: ["ANALYTIQUE"] },
+];
+const ADMIN_SECTIONS = ["GOUVERNANCE"];
+const HELP_SECTIONS = ["SUPPORT & PROJET", "MON COMPTE"];
+// Dans le réseau de soins, les plaintes/évaluations d'un établissement relèvent de la qualité.
+const QUALITY_KEYS = ["complaints", "suggestions", "evaluations"];
+
+function moduleOf(item: NavItem) {
+  if (QUALITY_KEYS.includes(item.key)) return "qualite";
+  return MODULES.find((m) => m.sections.includes(item.section))?.id;
+}
+
 export function Sidebar() {
   const pathname = usePathname();
   const router = useRouter();
@@ -63,11 +83,40 @@ export function Sidebar() {
   },[token,updateUser]);
   const navItems = getNavItems(user);
 
-  const sections = navItems.reduce<Record<string, typeof navItems>>((acc, item) => {
-    acc[item.section] = acc[item.section] || [];
-    acc[item.section].push(item);
-    return acc;
-  }, {});
+  const home = navItems.filter((i) => i.section === "VUE D'ENSEMBLE");
+  const modules = MODULES.map((m) => ({ ...m, items: navItems.filter((i) => moduleOf(i) === m.id) })).filter((m) => m.items.length);
+  const admin = navItems.filter((i) => ADMIN_SECTIONS.includes(i.section));
+  const help = navItems.filter((i) => HELP_SECTIONS.includes(i.section));
+  const activeModule = modules.find((m) => m.items.some((i) => pathname === `/dashboard/${i.key}`))?.id;
+  const [open, setOpen] = useState<Record<string, boolean>>({});
+  const isOpen = (id: string) => open[id] ?? id === activeModule;
+  const setAll = (value: boolean) => setOpen(Object.fromEntries(modules.map((m) => [m.id, value])));
+
+  const link = (item: NavItem, nested = false) => {
+    const Icon = ICONS[item.icon] || LayoutDashboard;
+    const href = `/dashboard/${item.key}`;
+    const active = pathname === href;
+    return (
+      <Link
+        key={item.key}
+        href={href}
+        className={cn(
+          "group flex items-center gap-3 rounded-xl text-[13px] font-semibold text-white/90 transition-colors hover:bg-white/10 hover:text-white",
+          nested ? "px-3 py-1.5 font-medium" : "px-3 py-2.5",
+          active && "bg-gradient-to-r from-[#e11d48] to-[#c8102e] text-white shadow-md shadow-red-950/40 hover:from-[#e11d48] hover:to-[#c8102e]"
+        )}
+      >
+        {nested ? null : <Icon className={cn("h-4 w-4 shrink-0 text-white/80 group-hover:text-white", active && "text-white")} />}
+        {item.label}
+      </Link>
+    );
+  };
+  const title = (label: string, extra?: React.ReactNode) => (
+    <div className="flex items-center justify-between px-3 pb-2">
+      <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/60">{label}</p>
+      {extra}
+    </div>
+  );
 
   function onLogout() {
     logout();
@@ -82,31 +131,40 @@ export function Sidebar() {
       </div>
 
       <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-3">
-        {Object.entries(sections).map(([section, items]) => (
-          <div key={section}>
-            <p className="px-3 pb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-white/60">{section}</p>
-            <div className="flex flex-col gap-0.5">
-              {items.map((item) => {
-                const Icon = ICONS[item.icon] || LayoutDashboard;
-                const href = `/dashboard/${item.key}`;
-                const active = pathname === href;
-                return (
-                  <Link
-                    key={`${section}-${item.key}`}
-                    href={href}
-                    className={cn(
-                      "group flex items-center gap-3 rounded-xl px-3 py-2 text-[13px] font-semibold text-white/90 transition-colors hover:bg-white/10 hover:text-white",
-                      active && "bg-gradient-to-r from-[#f97316] to-[#ea580c] text-white shadow-md shadow-orange-900/30 hover:from-[#f97316] hover:to-[#ea580c]"
-                    )}
+        {home.length ? <div>
+          {title("Accueil", modules.length > 1 ? <span className="flex gap-1">
+            <button onClick={() => setAll(true)} title="Tout déplier" className="rounded-md p-1 text-white/70 ring-1 ring-white/20 hover:bg-white/10 hover:text-white"><ChevronsUpDown className="h-3 w-3" /></button>
+            <button onClick={() => setAll(false)} title="Tout replier" className="rounded-md p-1 text-white/70 ring-1 ring-white/20 hover:bg-white/10 hover:text-white"><ChevronsDownUp className="h-3 w-3" /></button>
+          </span> : null)}
+          <div className="flex flex-col gap-0.5">{home.map((i) => link(i))}</div>
+        </div> : null}
+
+        {modules.length ? <div>
+          {title("Modules")}
+          <div className="flex flex-col gap-0.5">
+            {modules.map((m) => {
+              if (m.items.length === 1) return link(m.items[0]);
+              const expanded = isOpen(m.id);
+              return (
+                <div key={m.id}>
+                  <button
+                    onClick={() => setOpen((o) => ({ ...o, [m.id]: !expanded }))}
+                    aria-expanded={expanded}
+                    className={cn("flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[13px] font-semibold text-white/90 transition-colors hover:bg-white/10 hover:text-white", m.id === activeModule && !expanded && "bg-white/10")}
                   >
-                    <Icon className={cn("h-4 w-4 shrink-0 text-white/80 transition-colors group-hover:text-white", active && "text-white")} />
-                    {item.label}
-                  </Link>
-                );
-              })}
-            </div>
+                    <m.icon className="h-4 w-4 shrink-0 text-white/80" />
+                    <span className="flex-1">{m.label}</span>
+                    <ChevronDown className={cn("h-4 w-4 text-white/70 transition-transform", expanded && "rotate-180")} />
+                  </button>
+                  {expanded ? <div className="mb-1 ml-5 mt-0.5 flex flex-col gap-0.5 border-l border-white/20 pl-2">{m.items.map((i) => link(i, true))}</div> : null}
+                </div>
+              );
+            })}
           </div>
-        ))}
+        </div> : null}
+
+        {admin.length ? <div>{title("Administration")}<div className="flex flex-col gap-0.5">{admin.map((i) => link(i))}</div></div> : null}
+        {help.length ? <div>{title("Aide et compte")}<div className="flex flex-col gap-0.5">{help.map((i) => link(i))}</div></div> : null}
       </nav>
 
       <div className="border-t border-white/15 p-3">

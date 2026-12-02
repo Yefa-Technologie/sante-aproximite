@@ -99,7 +99,7 @@ function getRoleNavItems(user: User): NavItem[] {
 
   if (isDeveloper(user)) {
     return [
-      { key: "overview", label: "Dashboard", icon: "layout-dashboard", section: "VUE D'ENSEMBLE" },
+      { key: "overview", label: "Tableau de bord", icon: "layout-dashboard", section: "VUE D'ENSEMBLE" },
       { key: "nearby", label: "Centres de sante", icon: "map-pin", section: "RESEAU DE SOINS" },
       { key: "emergency-alerts", label: "Alertes urgence", icon: "siren", section: "URGENCES" },
       { key: "complaints", label: "Plaintes", icon: "file-text", section: "QUALITE" },
@@ -130,7 +130,7 @@ function getRoleNavItems(user: User): NavItem[] {
   }
 
   const items: NavItem[] = [
-    { key: "overview", label: "Dashboard", icon: "layout-dashboard", section: "VUE D'ENSEMBLE" },
+    { key: "overview", label: "Tableau de bord", icon: "layout-dashboard", section: "VUE D'ENSEMBLE" },
     { key: "nearby", label: "Centre de sante", icon: "map-pin", section: "RESEAU DE SOINS" },
   ];
 

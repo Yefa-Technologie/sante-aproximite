@@ -23,7 +23,7 @@ export function Topbar() {
   }
 
   return (
-    <header className="sticky top-0 z-20 flex flex-col border-b border-slate-200 bg-white">
+    <header className="sticky top-0 z-20 flex flex-col border-b-[3px] border-[#c8102e] bg-white">
       <div className="flex h-16 items-stretch justify-between">
         <div className="flex min-w-0 items-center gap-3 px-4 sm:px-6">
           <button
@@ -45,7 +45,7 @@ export function Topbar() {
               <span className="flex-1 bg-[#f77f00]" /><span className="flex-1 bg-white" /><span className="flex-1 bg-[#009e60]" />
             </span>
           </div>
-          <Link href="/dashboard/emergency-alerts" className="hidden items-center border-l border-slate-200 px-5 text-blue-600 transition hover:bg-slate-50 sm:flex" title="Alertes">
+          <Link href="/dashboard/emergency-alerts" className="hidden items-center border-l border-slate-200 px-5 text-[#c8102e] transition hover:bg-slate-50 sm:flex" title="Alertes">
             <Bell className="h-5 w-5" />
           </Link>
           <Link
@@ -53,7 +53,7 @@ export function Topbar() {
             className="flex items-center gap-3 border-l border-slate-200 px-4 transition hover:bg-slate-50 sm:px-5"
             title="Gérer mon profil"
           >
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-50 text-xs font-black text-blue-700 ring-2 ring-blue-100">{initials}</span>
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-xs font-black text-[#0e7a3c] ring-2 ring-emerald-100">{initials}</span>
             <span className="hidden min-w-0 leading-tight sm:block">
               <span className="block max-w-[14rem] truncate text-sm font-bold text-slate-900">{user?.fullName || "Mon profil"}</span>
               <span className="block max-w-[14rem] truncate text-xs font-medium text-[#0e7a3c]">{getRoleChipLabel(user)}</span>
@@ -74,7 +74,7 @@ export function Topbar() {
                 href={href}
                 onClick={() => setOpen(false)}
                 className={`rounded-lg px-3 py-2 text-sm font-medium ${
-                  pathname === href ? "bg-orange-500 text-white" : "text-slate-600 hover:bg-slate-100"
+                  pathname === href ? "bg-[#c8102e] text-white" : "text-slate-600 hover:bg-slate-100"
                 }`}
               >
                 {item.label}

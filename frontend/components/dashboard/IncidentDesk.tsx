@@ -1,4 +1,6 @@
 "use client";
+import { SectionHeader } from "@/components/dashboard/SectionHeader";
+import { Siren, ShieldAlert, RefreshCw, Download } from "lucide-react";
 import {useEffect,useRef,useState} from "react";
 import dynamic from "next/dynamic";
 import {apiFetch} from "@/lib/api-client";
@@ -32,12 +34,12 @@ export function IncidentDesk({kind}:{kind:"medical"|"security"}) {
   async function exportCsv(){try{const blob=await apiFetch<Blob>(`/incidents/${kind}/export`,{token,responseType:"blob"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=`signalements-${kind}.csv`;a.click();URL.revokeObjectURL(url);}catch(e){setError(e instanceof Error?e.message:"Export impossible");}}
   const visible=items.filter(x=>filter!=="ACTIVE"||Object.keys(next).includes(x.status));
   return <div className="flex flex-col gap-4">
-    <h1 className="text-2xl font-bold">{kind==="medical"?"Urgences sanitaires":"Urgences de sécurité"}</h1>
-    <p className="text-sm">Dossiers de vos centres et renforts autorisés. La réception d’une notification ne prend jamais automatiquement un incident en charge.</p>
-    <div className="flex flex-wrap gap-3"><Select className="max-w-xs" value={filter} onChange={e=>{setFilter(e.target.value);setPageCursor("");setSelected(null);}}><option value="ACTIVE">Actifs</option><option value="ALL">Tous</option>{access.coordinateAll?<option value="QUEUE">À affecter</option>:null}</Select><Button variant="outline" onClick={load}>Actualiser</Button><Button variant="outline" onClick={exportCsv}>Exporter les dossiers autorisés</Button></div>
+    <SectionHeader className="mb-0" icon={kind==="medical"?Siren:ShieldAlert} title={kind==="medical"?"Urgences sanitaires":"Urgences de sécurité"} subtitle="Dossiers de vos bases et renforts autorisés"
+      action={<><Select className="w-36" value={filter} onChange={e=>{setFilter(e.target.value);setPageCursor("");setSelected(null);}}><option value="ACTIVE">Actifs</option><option value="ALL">Tous</option>{access.coordinateAll?<option value="QUEUE">À affecter</option>:null}</Select><Button variant="outline" onClick={load}><RefreshCw className="h-4 w-4"/>Actualiser</Button><Button onClick={exportCsv}><Download className="h-4 w-4"/>Exporter</Button></>}/>
+    <p className="-mt-2 text-xs text-slate-500">La réception d’une notification ne prend jamais automatiquement un incident en charge.</p>
     {error?<Alert variant="error">{error}</Alert>:null}
     <IncidentMap items={visible} onSelect={open}/>
-    <div className="grid gap-3 md:grid-cols-2">{visible.map(x=><button key={x.id} onClick={()=>open(x.id)} className="rounded-xl border bg-white p-4 text-left"><strong>#{x.id} · {x.emergencyType||x.alertType}</strong><p>{formatEmergencyStatus(x.status)} · {x.assignedBaseName||"À affecter"}</p><p>{x.pickupPointName||x.locationName}</p>{x.probableDuplicate?<p className="text-amber-700">Doublon probable à vérifier ; signalement conservé.</p>:null}</button>)}</div>
+    <div className="grid gap-3 md:grid-cols-2">{visible.map(x=><button key={x.id} onClick={()=>open(x.id)} className={`rounded-xl border border-l-4 bg-white p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${x.status==="COMPLETED"?"border-l-emerald-500":["NEW","PENDING_ASSIGNMENT"].includes(x.status)?"border-l-red-500":"border-l-orange-500"} ${selected?.id===x.id?"ring-2 ring-[#c8102e]":""}`}><div className="flex items-start justify-between gap-2"><strong className="text-slate-900">#{x.id} · {x.emergencyType||x.alertType}</strong><span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-bold text-slate-700">{formatEmergencyStatus(x.status)}</span></div><p className="mt-1 text-sm font-medium text-[#0e7a3c]">{x.assignedBaseName||"À affecter"}</p><p className="text-sm text-slate-500">{x.pickupPointName||x.locationName}</p>{x.probableDuplicate?<p className="text-amber-700">Doublon probable à vérifier ; signalement conservé.</p>:null}</button>)}</div>
     {!visible.length&&!error?<p>Aucun signalement pour ce filtre.</p>:null}
     {pageCursor?<Button variant="outline" onClick={()=>{setSelected(null);setPageCursor("");}}>Revenir aux signalements les plus récents</Button>:null}
     {items.length>=300?<Button variant="outline" onClick={more}>Charger les signalements plus anciens</Button>:null}

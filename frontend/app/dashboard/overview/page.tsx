@@ -7,6 +7,8 @@ import { useAuthStore } from "@/lib/auth-store";
 import { hasRole, isRegulator, isEmergencyResponder, isChef } from "@/lib/roles";
 import { EmergencyResponderOverview } from "@/components/dashboard/EmergencyResponderOverview";
 import { KpiCard } from "@/components/dashboard/KpiCard";
+import { SectionHeader } from "@/components/dashboard/SectionHeader";
+import { LayoutGrid } from "lucide-react";
 import { BarChart } from "@/components/dashboard/charts/BarChart";
 import { DonutChart } from "@/components/dashboard/charts/DonutChart";
 import { Button } from "@/components/ui/button";
@@ -111,20 +113,15 @@ function GenericOverview() {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-bold text-slate-900">Tableau de bord</h1>
-          <p className="text-sm text-slate-500">
-            {new Date().getFullYear()} - Vue globale - Donnees en temps reel
-          </p>
-        </div>
-        {centers.length > 0 ? (
-          <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-1.5 text-center">
-            <p className="text-lg font-black text-emerald-600">{approvalRate}%</p>
-            <p className="text-[10px] text-slate-500">Taux validation</p>
-          </div>
+      <SectionHeader
+        className="mb-0"
+        icon={LayoutGrid}
+        title="Tableau de bord"
+        subtitle="Vue d’ensemble de votre périmètre"
+        action={centers.length > 0 ? (
+          <span className="rounded-lg bg-emerald-50 px-3 py-2 text-sm font-bold text-emerald-700 ring-1 ring-emerald-200">Taux de validation {approvalRate}%</span>
         ) : null}
-      </div>
+      />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <KpiCard

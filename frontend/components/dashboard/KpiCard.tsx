@@ -4,13 +4,13 @@ import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const ACCENTS = {
-  blue: "from-[#2563eb] to-[#1d4ed8]",
+  blue: "from-[#0e7a3c] to-[#0a5f2e]",
   green: "from-[#16a34a] to-[#15803d]",
-  red: "from-[#dc2626] to-[#b91c1c]",
+  red: "from-[#e11d48] to-[#c8102e]",
   amber: "from-[#f59e0b] to-[#d97706]",
-  orange: "from-[#f97316] to-[#ea580c]",
-  teal: "from-[#0d9488] to-[#0f766e]",
-  purple: "from-[#7c3aed] to-[#6d28d9]",
+  orange: "from-[#ef4444] to-[#b91c1c]",
+  teal: "from-[#0f766e] to-[#115e59]",
+  purple: "from-[#9b0c23] to-[#6b0818]",
   slate: "from-[#475569] to-[#334155]",
 } as const;
 

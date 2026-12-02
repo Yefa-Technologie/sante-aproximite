@@ -6,6 +6,8 @@ import { AlertTriangle, Navigation2 } from "lucide-react";
 import { apiFetch } from "@/lib/api-client";
 import { useAuthStore } from "@/lib/auth-store";
 import { KpiCard } from "@/components/dashboard/KpiCard";
+import { SectionHeader } from "@/components/dashboard/SectionHeader";
+import { LayoutGrid } from "lucide-react";
 import { BarChart } from "@/components/dashboard/charts/BarChart";
 import { DonutChart } from "@/components/dashboard/charts/DonutChart";
 import { Button } from "@/components/ui/button";
@@ -136,26 +138,17 @@ export function EmergencyResponderOverview({
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex items-center gap-4">
-          <span className="rounded-lg bg-red-600 px-3.5 py-1.5 text-sm font-black text-white">{badge}</span>
-          <div>
-            <h1 className="text-xl font-bold text-slate-900">{title}</h1>
-            <p className="text-sm text-slate-500">{subtitle}</p>
-          </div>
-        </div>
-        <div className="flex items-center gap-3">
-          {totalAlerts > 0 ? (
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-1.5 text-center">
-              <p className="text-lg font-black text-emerald-600">{traitementRate}%</p>
-              <p className="text-[10px] text-slate-500">Taux de traitement</p>
-            </div>
-          ) : null}
-          <div className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2 text-sm font-semibold text-red-600">
-            {new Intl.DateTimeFormat("fr-FR", { dateStyle: "short", timeStyle: "medium" }).format(now)}
-          </div>
-        </div>
-      </div>
+      <SectionHeader
+        className="mb-0"
+        icon={LayoutGrid}
+        title={title}
+        subtitle={`${badge} · ${subtitle}`}
+        action={<>
+          {totalAlerts > 0 ? <span className="rounded-lg bg-emerald-50 px-3 py-2 text-sm font-bold text-emerald-700 ring-1 ring-emerald-200">Taux de traitement {traitementRate}%</span> : null}
+          <span className="rounded-lg bg-white px-3 py-2 text-sm font-semibold text-slate-700 ring-1 ring-slate-200">{new Intl.DateTimeFormat("fr-FR", { timeStyle: "medium" }).format(now)}</span>
+          <Button onClick={() => router.push("/dashboard/emergency-alerts")}>Voir les alertes</Button>
+        </>}
+      />
 
       {stats.nonTraite > 0 ? (
         <div className="flex flex-wrap items-center gap-3 rounded-xl border-2 border-red-300 bg-red-50 px-5 py-3">

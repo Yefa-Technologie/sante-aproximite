@@ -22,10 +22,13 @@ export function SectionHeader({
         </div>
         <div>
           <h1 className="text-2xl font-black text-slate-900">{title}</h1>
-          {subtitle ? <p className="text-sm font-medium text-blue-900/80">{subtitle}</p> : null}
+          {subtitle ? <p className="text-sm font-medium text-[#0e7a3c]">{subtitle}</p> : null}
         </div>
       </div>
-      {action}
+      <div className="flex flex-wrap items-center gap-3">
+        <span className="text-sm text-slate-500">Situation au {new Intl.DateTimeFormat("fr-FR").format(new Date())}</span>
+        {action}
+      </div>
     </div>
   );
 }
